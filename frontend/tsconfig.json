@@ -5,6 +5,8 @@
     "allowJs": false,
     "skipLibCheck": true,
     "strict": true,
+    "typeRoots": ["./node_modules/@types"],
+    "types": ["node", "react", "react-dom"],
     "noEmit": true,
     "esModuleInterop": true,
     "module": "esnext",

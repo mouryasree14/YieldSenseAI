@@ -1,8 +1,167 @@
 {
-  "mae": 456.03877766927076,
-  "rmse": 538.9937864425731,
-  "r2": 0.3372299265577594,
-  "training_rows": 15,
-  "test_rows": 4,
-  "model_type": "XGBRegressor"
+  "mae": 831.1909,
+  "mse": 2209279.7255,
+  "rmse": 1486.3646,
+  "r2": 0.9692,
+  "training_rows": 20745,
+  "test_rows": 5187,
+  "total_clean_rows": 25932,
+  "duplicates_removed": 2310,
+  "model_type": "XGBRegressor",
+  "model_version": "xgboost-v2.0.0",
+  "best_params": {
+    "n_estimators": 250,
+    "max_depth": 8,
+    "learning_rate": 0.08,
+    "subsample": 0.85,
+    "colsample_bytree": 0.9
+  },
+  "feature_columns": [
+    "avg_temp",
+    "average_rain_fall_mm_per_year",
+    "pesticides_tonnes",
+    "crop_name",
+    "area_region"
+  ],
+  "numeric_features": [
+    "avg_temp",
+    "average_rain_fall_mm_per_year",
+    "pesticides_tonnes"
+  ],
+  "categorical_features": [
+    "crop_name",
+    "area_region"
+  ],
+  "target_unit": "kg/ha",
+  "dataset_source": "FAOSTAT & World Bank Crop Yield Dataset (yield_df.csv, 28,242 raw records across 101 regions and 10 crops; mirrored from Mrigaank-9/Agricultural-Yield-Prediction).",
+  "trained_at": "2026-12-08T14:11:23.970857+00:00",
+  "plots": {
+    "actual_vs_predicted": "C:\\Users\\moury\\yieldsenseCrop Prediction\\yieldsense\\backend\\trained_models\\plots\\actual_vs_predicted.png",
+    "residuals_distribution": "C:\\Users\\moury\\yieldsenseCrop Prediction\\yieldsense\\backend\\trained_models\\plots\\residuals_distribution.png",
+    "feature_importance": "C:\\Users\\moury\\yieldsenseCrop Prediction\\yieldsense\\backend\\trained_models\\plots\\feature_importance.png"
+  },
+  "feature_importance": [
+    {
+      "feature": "area_region",
+      "importance": 0.7661
+    },
+    {
+      "feature": "crop_name",
+      "importance": 0.2191
+    },
+    {
+      "feature": "average_rain_fall_mm_per_year",
+      "importance": 0.0105
+    },
+    {
+      "feature": "pesticides_tonnes",
+      "importance": 0.0024
+    },
+    {
+      "feature": "avg_temp",
+      "importance": 0.0019
+    }
+  ],
+  "sample_actual_vs_predicted": [
+    {
+      "crop": "Soybean",
+      "actual_yield_kg_per_ha": 1958.4,
+      "predicted_yield_kg_per_ha": 2193.09
+    },
+    {
+      "crop": "Wheat",
+      "actual_yield_kg_per_ha": 3760.7,
+      "predicted_yield_kg_per_ha": 4511.03
+    },
+    {
+      "crop": "Cassava",
+      "actual_yield_kg_per_ha": 17230.8,
+      "predicted_yield_kg_per_ha": 14662.54
+    },
+    {
+      "crop": "Plantains and others",
+      "actual_yield_kg_per_ha": 7097.2,
+      "predicted_yield_kg_per_ha": 7403.71
+    },
+    {
+      "crop": "Potatoes",
+      "actual_yield_kg_per_ha": 15381.2,
+      "predicted_yield_kg_per_ha": 14207.94
+    },
+    {
+      "crop": "Cassava",
+      "actual_yield_kg_per_ha": 7877.6,
+      "predicted_yield_kg_per_ha": 9788.41
+    },
+    {
+      "crop": "Cassava",
+      "actual_yield_kg_per_ha": 4019.6,
+      "predicted_yield_kg_per_ha": 5979.48
+    },
+    {
+      "crop": "Wheat",
+      "actual_yield_kg_per_ha": 1800.0,
+      "predicted_yield_kg_per_ha": 1397.65
+    },
+    {
+      "crop": "Potatoes",
+      "actual_yield_kg_per_ha": 19417.3,
+      "predicted_yield_kg_per_ha": 18642.56
+    },
+    {
+      "crop": "Rice",
+      "actual_yield_kg_per_ha": 3519.9,
+      "predicted_yield_kg_per_ha": 3158.52
+    },
+    {
+      "crop": "Wheat",
+      "actual_yield_kg_per_ha": 2335.9,
+      "predicted_yield_kg_per_ha": 2762.91
+    },
+    {
+      "crop": "Sorghum",
+      "actual_yield_kg_per_ha": 2999.7,
+      "predicted_yield_kg_per_ha": 2749.38
+    },
+    {
+      "crop": "Maize",
+      "actual_yield_kg_per_ha": 3045.5,
+      "predicted_yield_kg_per_ha": 4332.2
+    },
+    {
+      "crop": "Sweet potatoes",
+      "actual_yield_kg_per_ha": 11845.9,
+      "predicted_yield_kg_per_ha": 12300.04
+    },
+    {
+      "crop": "Soybean",
+      "actual_yield_kg_per_ha": 713.6,
+      "predicted_yield_kg_per_ha": 869.98
+    },
+    {
+      "crop": "Sorghum",
+      "actual_yield_kg_per_ha": 3380.0,
+      "predicted_yield_kg_per_ha": 3312.09
+    },
+    {
+      "crop": "Rice",
+      "actual_yield_kg_per_ha": 4284.0,
+      "predicted_yield_kg_per_ha": 3724.22
+    },
+    {
+      "crop": "Cassava",
+      "actual_yield_kg_per_ha": 18746.1,
+      "predicted_yield_kg_per_ha": 15603.94
+    },
+    {
+      "crop": "Maize",
+      "actual_yield_kg_per_ha": 5786.9,
+      "predicted_yield_kg_per_ha": 4175.04
+    },
+    {
+      "crop": "Sweet potatoes",
+      "actual_yield_kg_per_ha": 16087.7,
+      "predicted_yield_kg_per_ha": 15867.47
+    }
+  ]
 }

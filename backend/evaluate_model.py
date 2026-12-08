@@ -1,72 +1,38 @@
 import json
-import os
-import joblib
-import pandas as pd
-import numpy as np
-from sklearn.metrics import mean_absolute_error, mean_squared_error
+from pathlib import Path
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-MODEL_PATH = os.path.join(BASE_DIR, "data", "processed", "crop_yield_model.pkl")
-DATA_PATH = os.path.join(BASE_DIR, "data", "processed", "crop_yield_clean.csv")
+from app.core.config import DEFAULT_METRICS_PATH, LEGACY_METRICS_PATH
+
 
 def evaluate_model():
-    if not os.path.exists(MODEL_PATH):
-        print(f"Model file not found at {MODEL_PATH}. Please run train_model.py first.")
+    metrics_path = Path(DEFAULT_METRICS_PATH) if Path(DEFAULT_METRICS_PATH).exists() else Path(LEGACY_METRICS_PATH)
+    if not metrics_path.exists():
+        print("Model metrics not found. Run `python train_model.py` first.")
         return
 
-    artifact = joblib.load(MODEL_PATH)
-    model = artifact["model"]
-    feature_columns = artifact.get("feature_columns", ["avg_temp", "average_rain_fall_mm_per_year", "ph"])
-    target_column = artifact.get("target_column", "yield_kg_per_ha")
+    with open(metrics_path, "r", encoding="utf-8") as f:
+        metrics = json.load(f)
 
-    if not os.path.exists(DATA_PATH):
-        print(f"Data file not found at {DATA_PATH}.")
-        return
+    print("=== YIELDSENSE AI MODEL EVALUATION REPORT ===")
+    print(f"Model Type      : {metrics.get('model_type')} ({metrics.get('model_version')})")
+    print(f"Dataset Source  : {metrics.get('dataset_source')}")
+    print(f"Training Rows   : {metrics.get('training_rows')} | Test Rows: {metrics.get('test_rows')}")
+    print(f"MAE             : {metrics.get('mae')} kg/ha")
+    print(f"MSE             : {metrics.get('mse')}")
+    print(f"RMSE            : {metrics.get('rmse')} kg/ha")
+    print(f"R2 Score        : {metrics.get('r2')}")
 
-    df = pd.read_csv(DATA_PATH)
-    
-    from train_model import _first_existing_column
-    for col in feature_columns:
-        if col not in df.columns:
-            candidates = [col]
-            if col == "avg_temp": candidates.extend(["Temperature_C", "temperature", "average_temperature"])
-            elif col == "average_rain_fall_mm_per_year": candidates.extend(["Rainfall_mm", "rainfall", "rainfall_mm"])
-            elif col == "ph": candidates.extend(["Soil_pH", "soil_ph", "ph_value"])
-            
-            alt = _first_existing_column(df.columns, candidates)
-            if alt:
-                df[col] = df[alt]
-            else:
-                raise KeyError(f"Feature column '{col}' not found in dataset columns: {list(df.columns)}")
-                
-    if target_column not in df.columns:
-        alt_target = _first_existing_column(df.columns, [target_column, "hg/ha_yield", "Yield_Tons", "yield_amount"])
-        if alt_target:
-            df[target_column] = df[alt_target]
-        else:
-            raise KeyError(f"Target column '{target_column}' not found in dataset columns: {list(df.columns)}")
+    print("\nFeature Importances:")
+    for item in metrics.get("feature_importance", []):
+        print(f"  - {item['feature']}: {item['importance']:.4f}")
 
-    X = df[feature_columns]
-    y = df[target_column]
+    print("\nSample Actual vs Predicted (Test Set):")
+    for row in metrics.get("sample_actual_vs_predicted", [])[:5]:
+        print(
+            f"  - {row['crop']}: Actual={row['actual_yield_kg_per_ha']} kg/ha | "
+            f"Predicted={row['predicted_yield_kg_per_ha']} kg/ha"
+        )
 
-    preds = model.predict(X)
-    mae = mean_absolute_error(y, preds)
-    rmse = np.sqrt(mean_squared_error(y, preds))
-
-    print("=== MODEL EVALUATION REPORT ===")
-    print(f"Model Type: {artifact.get('model_type', model.__class__.__name__)}")
-    print(f"Total Test Instances Evaluated: {len(y)}")
-    print(f"MAE  : {mae:.2f} kg/ha")
-    print(f"RMSE : {rmse:.2f} kg/ha")
-
-    if hasattr(model, "feature_importances_"):
-        print("\nFeature Importances:")
-        for col, imp in zip(feature_columns, model.feature_importances_):
-            print(f"  - {col}: {imp:.4f}")
-
-    print("\nSample Predictions vs Actual:")
-    sample_df = pd.DataFrame({"Actual": y[:5], "Predicted": preds[:5]})
-    print(sample_df.to_string(index=False))
 
 if __name__ == "__main__":
     evaluate_model()

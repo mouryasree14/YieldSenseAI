@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: yieldsense-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-yieldsense}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-yieldsense_password}
+      POSTGRES_DB: ${POSTGRES_DB:-yieldsense}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-yieldsense}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+    container_name: yieldsense-backend
+    environment:
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-change-this-in-production-min-32-chars}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-yieldsense}:${POSTGRES_PASSWORD:-yieldsense_password}@postgres:5432/${POSTGRES_DB:-yieldsense}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./backend/datasets:/app/datasets
+      - ./backend/trained_models:/app/trained_models
+      - ./backend/data:/app/data
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_BASE: ${NEXT_PUBLIC_API_BASE:-http://localhost:8000/api/v1}
+    container_name: yieldsense-frontend
+    environment:
+      NEXT_PUBLIC_API_BASE: ${NEXT_PUBLIC_API_BASE:-http://localhost:8000/api/v1}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:

@@ -1,0 +1,4 @@
+Crop,Temperature_C,Rainfall_mm,Soil_pH,Yield_Tons,Area_Hectares
+Rice,27,1000,6.5,40,10
+Rice,27,1000,6.5,40,10
+Wheat,21,450,,30,10
